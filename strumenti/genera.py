@@ -27,7 +27,7 @@ def note(n):
     return d
 
 
-def nodo(n):
+def nodo(n, figli=True):
     b, m = n.parent.board(), n.move
     d = {"m": b.san(m).translate(ITA) + "".join(SEGNI.get(x, "") for x in sorted(n.nags)),
          "n": b.fullmove_number, "b": int(b.turn), "da": chess.square_name(m.from_square), "a": chess.square_name(m.to_square),
@@ -35,7 +35,7 @@ def nodo(n):
     d["c"] = d["c"] or descrivi(b, m)
     fq = FREQ.get(b.epd(), {}).get(b.san(m))
     if fq and len(n.parent.variations) > 1: d["p"] = fq
-    if n.variations: d["k"] = [nodo(v) for v in n.variations]
+    if figli and n.variations: d["k"] = [nodo(v) for v in n.variations]
     return d
 
 
@@ -48,16 +48,29 @@ def esempio(e, l):
             "b": int(g.board().turn), "k": [nodo(v) for v in g.variations], **note(g)}
 
 
+def partite():
+    """Partite celebri per la pagina iniziale: una riga di intestazione e tutte le posizioni."""
+    out = []
+    with open(QUI / "partite.pgn", encoding="utf-8") as f:
+        while g := chess.pgn.read_game(f):
+            H = g.headers
+            assert not g.errors and H["Result"] in ("1-0", "0-1"), H["Event"]
+            fine = "Matto, vince" if g.end().board().is_checkmate() else "Vince"
+            out.append({"t": H["Event"], "s": H["Site"], "d": H["Annotator"], "e": f"{fine} il {'Bianco' if H['Result'] == '1-0' else 'Nero'}",
+                        "m": [{k: v for k, v in nodo(n, False).items() if k in ("m", "da", "a", "b", "f")} for n in g.mainline()]})
+    return out
+
+
 def main():
     ids = [l["id"] for l in LEZIONI]
     assert len(ids) == len(set(ids)), "id doppi"
     dati = [{**{k: l[k] for k in ("id", "cat", "titolo", "sommario", "idee", "ricorda", "fonti")},
              "es": [esempio(e, l) for e in l["esempi"]]} for l in LEZIONI]
     pezzi = {k: re.sub(r' (id|class)="[^"]*"', '', v) for k, v in chess.svg.PIECES.items()}
-    js = json.dumps(dati, ensure_ascii=False, separators=(",", ":"))
+    js, pj = (json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in (dati, partite()))
     (QUI.parent / "lezioni.js").write_text(
         "// File generato da strumenti/genera.py: modifica strumenti/lezioni.py\n"
-        f"const LEZIONI={js};\nconst PEZZI={json.dumps(pezzi)};\n", encoding="utf-8")
+        f"const LEZIONI={js};\nconst PARTITE={pj};\nconst PEZZI={json.dumps(pezzi)};\n", encoding="utf-8")
     print(len(dati), "lezioni,", sum(len(l["es"]) for l in dati), "esempi")
 
 

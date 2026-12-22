@@ -13,10 +13,10 @@ const calmo = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pezzo = p => `<svg viewBox="0 0 45 45" aria-hidden="true">${PEZZI[p]}</svg>`;
 const icona = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const IC = { inizio: "M6 5v14M18 6l-8 6 8 6z", indietro: "M15 5l-7 7 7 7", avanti: "M9 5l7 7-7 7", play: "M8 5l11 7-11 7z", pausa: "M8 5v14M16 5v14",
-  gira: "M7 4v14M3.500 14.500L7 18l3.500-3.500M17 20V6M13.500 9.500L17 6l3.500 3.500", suono: "M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11", muto: "M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5", ok: "M5 12.500l4.500 4.500L19 7" };
+  gira: "M7 4v14M3.500 14.500L7 18l3.500-3.500M17 20V6M13.500 9.500L17 6l3.500 3.500", suono: "M4 9.500v5h3.500L12 19V5L7.500 9.500zM15.500 9a4 4 0 010 6M18 6.500a8 8 0 010 11", muto: "M4 9.500v5h3.500L12 19V5L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5", ok: "M5 12.500l4.500 4.500L19 7", altra: "M4 7h3.500l9 10H20M17 14l3 3-3 3M4 17h3.500l2.500-2.800M13.500 9.800L16.500 7H20M17 4l3 3-3 3" };
 
 /* ---- preferenze e lezioni finite, solo su questo dispositivo ---- */
-const memoria = { suoni: true, viste: [] };
+const memoria = { suoni: true, viste: [], giro: [], ultima: -1 };
 try { Object.assign(memoria, JSON.parse(localStorage.getItem("scacchi") || "{}")); } catch { /* memoria non disponibile: si parte da zero */ }
 function salva() { try { localStorage.setItem("scacchi", JSON.stringify(memoria)); } catch { /* il sito funziona lo stesso */ } }
 const vista = id => memoria.viste.includes(id);
@@ -101,8 +101,8 @@ function casa() {
       <div class="testo"><h1>Lezioni di scacchi</h1>
         <p>Per chi conosce le regole e vuole iniziare a giocare bene. Ogni lezione si segue sulla scacchiera, una mossa alla volta.</p>
         <div class="azioni"><a class="primo" href="#/${PERCORSO[fine ? 0 : t]}">${t && !fine ? "Continua il percorso" : "Inizia il percorso"}</a><a href="#/regole">Ripassa le regole</a></div></div>
-      <figure class="demo"><div class="sc" role="img" aria-label="La partita dell'Opera, giocata da sola"></div>
-        <figcaption><span>Morphy, Parigi 1858</span><button data-demo></button></figcaption></figure>
+      <figure class="demo"><div class="sc" role="img"></div>
+        <figcaption><div><b></b><span></span><small></small></div><div class="tasti"><button data-demo></button><button data-altra>${icona(IC.altra)}Altra partita</button></div></figcaption></figure>
     </div></header>
     <div class="largo">
     <section class="percorso"><h2>Percorso consigliato</h2>
@@ -130,16 +130,35 @@ function casa() {
   app.querySelectorAll("[data-mini]").forEach(e => new Tavola(e, { coord: false }).mostra(mini[e.dataset.mini], { subito: true }));
   demo(); passeggiata(t);
 }
+/* una partita diversa a ogni visita: si pesca da un mazzo mescolato, che si rifà solo quando è finito */
+let partita;
+function pesca() {
+  let g = memoria.giro.filter(i => PARTITE[i]);
+  if (!g.length) {
+    g = PARTITE.map((_, i) => i).filter(i => i !== memoria.ultima);
+    for (let i = g.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [g[i], g[j]] = [g[j], g[i]]; }
+  }
+  memoria.ultima = g.pop(); memoria.giro = g; salva();
+  return PARTITE[memoria.ultima];
+}
 function demo() {
-  const mosse = []; for (let n = lezione("partita-opera").es[0]; n; n = n.k && n.k[0]) mosse.push(n);
-  const el = app.querySelector(".demo"), b = el.querySelector("button"), tav = new Tavola(el.querySelector(".sc"), { coord: false });
+  partita ??= pesca();
+  const mosse = [{ f: "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR" }, ...partita.m];
+  const el = app.querySelector(".demo"), b = el.querySelector("[data-demo]"), [titolo, chi, nota] = el.querySelectorAll("figcaption b, figcaption span, figcaption small");
+  titolo.textContent = partita.t; chi.textContent = partita.s;
+  el.querySelector(".sc").setAttribute("aria-label", `${partita.t}, ${partita.s}: la partita si gioca da sola`);
+  const tav = new Tavola(el.querySelector(".sc"), { coord: false });
   let i = 0, timer = 0;
-  const mostra = subito => tav.mostra(mosse[i].f, { mossa: i ? mosse[i] : null, subito });
+  const mostra = subito => {
+    tav.mostra(mosse[i].f, { mossa: i ? mosse[i] : null, subito });
+    nota.textContent = i === mosse.length - 1 ? partita.e + "." : partita.d;
+  };
   const bottone = () => { const p = timer ? "Pausa" : i === mosse.length - 1 ? "Rivedi" : "Guarda"; b.innerHTML = icona(timer ? IC.pausa : IC.play) + p; };
   const ferma = () => { clearInterval(timer); timer = 0; if (b.isConnected) bottone(); };
   const passo = () => { if (document.hidden) return; i++; mostra(); if (i === mosse.length - 1) ferma(); };
   const parti = () => { if (i === mosse.length - 1) { i = 0; mostra(); } timer = setInterval(passo, 1300); bottone(); };
   b.onclick = () => timer ? ferma() : parti();
+  el.querySelector("[data-altra]").onclick = () => { ferma(); partita = pesca(); demo(); };
   mostra(true); fermaDemo = ferma;
   calmo() ? bottone() : parti();
 }
@@ -171,10 +190,10 @@ function apri(l) {
   L = l;
   document.title = `${l.titolo} | Lezioni di scacchi`;
   const i = LEZIONI.indexOf(l), pr = LEZIONI[i - 1], su = LEZIONI[i + 1], t = PERCORSO.indexOf(l.id);
-  app.innerHTML = `<div class="largo pagina"><div class="barra"><a href="#/">Tutte le lezioni</a><button data-v="suoni"></button></div>
+  app.innerHTML = `<div class="largo pagina"><div class="barra"><a href="#/">Tutte le lezioni</a>
+      ${t < 0 ? "" : `<p class="tappa"><span aria-hidden="true">${PERCORSO.map((_, j) => `<i class="${j === t ? "ora" : ""}"></i>`).join("")}</span>Tappa ${t + 1} di ${PERCORSO.length}</p>`}<button data-v="suoni"></button></div>
    <article class="lez">
-    <header class="testa"><h1>${h(l.titolo)}</h1><p class="som">${h(l.sommario)}</p>
-      ${t < 0 ? "" : `<p class="tappa"><span aria-hidden="true">${PERCORSO.map((_, j) => `<i class="${j < t ? "fatta" : j === t ? "ora" : ""}"></i>`).join("")}</span>Tappa ${t + 1} di ${PERCORSO.length} del percorso</p>`}</header>
+    <header class="testa"><h1>${h(l.titolo)}</h1><p class="som">${h(l.sommario)}</p></header>
     <div class="sinistra"><div class="tavolo-box">
       ${l.es.length > 1 ? `<div class="linguette" role="group" aria-label="Esempi">${l.es.map((e, j) => `<button data-es="${j}">${h(e.t)}</button>`).join("")}</div>` : ""}
       <p class="sotto" hidden></p>
@@ -185,6 +204,8 @@ function apri(l) {
     <div class="destra">
       <section class="voce" aria-live="polite"></section>
       <nav class="mosse" aria-label="Mosse"></nav>
+    </div>
+    <div class="appunti">
       <section class="blocco"><h2>${l.cat === "regole" ? "Come finisce" : "Il piano"}</h2><dl>${l.idee.map(([t, d]) => `<div><dt>${h(t)}</dt><dd>${h(d)}</dd></div>`).join("")}</dl></section>
       <section class="blocco"><h2>Da ricordare</h2><ul>${l.ricorda.map(r => `<li>${h(r)}</li>`).join("")}</ul></section>
       <section class="blocco"><h2>Fonti</h2><ul>${l.fonti.map(([t, u]) => `<li><a href="${h(u)}" target="_blank" rel="noopener">${h(t)}</a></li>`).join("")}</ul></section>
@@ -210,22 +231,23 @@ function disegna(subito) {
   tavola.el.setAttribute("aria-label", via.length ? `Posizione dopo ${numero(n)} ${n.m}` : "Posizione iniziale");
   if (!figli.length && !vista(L.id)) { memoria.viste.push(L.id); salva(); suona("finita", .75); }
   const tocca = via.length ? !n.b : E.b, t = PERCORSO.indexOf(L.id), pross = PERCORSO[t + 1];
+  const prec = p.at(-2), altre = prec ? prec.k.map((_, j) => j).filter(j => j !== via.at(-1)) : [];
   app.querySelector(".voce").innerHTML =
     (via.length ? `<p class="mossa${/\?/.test(n.m) ? " errore" : ""}">${numero(n)} ${n.m}</p><p>${h(n.c)}</p>`
       : `<p class="mossa">Muove il ${lato(tocca)}</p><p>${h(n.c || "Premi Avanti per vedere la prima mossa.")}</p>`) +
     (figli.length > 1 ? `<div class="bivio"><p>Il ${lato(tocca)} può giocare:</p><div>${figli.map((k, i) =>
       `<button data-k="${i}"><b>${k.m}</b>${k.p ? `<small>${k.p}% delle partite</small><span class="quota" style="--q:${k.p}%"></span>` : ""}</button>`).join("")}</div></div>` : "") +
+    (altre.length ? `<p class="altra">Altra possibilità: ${altre.map(j => `<button data-via="${[...via.slice(0, -1), j]}">${numero(prec.k[j])} ${prec.k[j].m}</button>`).join(" ")}</p>` : "") +
     (figli.length ? "" : `<p class="finita">${icona(IC.ok)}Fine di questa linea.${t < 0 ? "" : pross ? ` <a href="#/${pross}">Prossima tappa: ${h(lezione(pross).titolo)}</a>` : ` <a href="#/">${tappa() === PERCORSO.length ? "Percorso finito: guarda il pedone" : "Torna al percorso"}</a>`}</p>`);
-  // linea completa: mosse scelte, poi la continuazione principale; a ogni bivio l'alternativa
-  let nodo = E, idx = [], out = "", prima = true;
-  while (nodo.k) {
-    const i = via[idx.length] ?? 0, k = nodo.k[i], qui = [...idx, i];
-    out += `<span>${k.b || prima ? numero(k) : ""}<button data-via="${qui}"${qui.length === via.length ? ' aria-current="step"' : ""}>${k.m}</button></span> `;
-    prima = false;
-    nodo.k.forEach((x, j) => { if (j !== i) { out += `<span class="alt">oppure <button data-via="${[...idx, j]}">${numero(x)} ${x.m}</button></span> `; prima = true; } });
-    nodo = k; idx = qui;
+  // il formulario: una riga per mossa, Bianco e Nero; il puntino segna dove si può scegliere
+  const righe = [];
+  for (let nodo = E, idx = []; nodo.k;) {
+    const i = via[idx.length] ?? 0, k = nodo.k[i], bivio = nodo.k.length > 1; idx = [...idx, i];
+    if (k.b || !righe.length) righe.push(`<li><span>${k.n}.</span>${k.b ? "" : "<span>...</span>"}`);
+    righe[righe.length - 1] += `<button data-via="${idx}"${bivio ? ' class="snodo" title="Qui si può scegliere"' : ""}${idx.length === via.length ? ' aria-current="step"' : ""}>${k.m}</button>`;
+    nodo = k;
   }
-  app.querySelector(".mosse").innerHTML = out;
+  app.querySelector(".mosse").innerHTML = `<ol class="${righe.length > 5 ? "lunga" : ""}">${righe.join("</li>")}</li></ol>`;
   const ab = (v, x) => { app.querySelector(`[data-v=${v}]`).disabled = x; };
   ab("inizio", !via.length); ab("indietro", !via.length); ab("avanti", !figli.length);
   app.querySelector("[data-v=avanti]").innerHTML = figli.length > 1 ? "Scegli" : "Avanti" + icona(IC.avanti);
@@ -280,7 +302,7 @@ app.addEventListener("click", e => {
   else if ("azzera" in d) { memoria.viste = []; salva(); rotta(); }
   else if (d.v) comando(d.v);
   else if (d.es) { suona("indietro"); esempio(+d.es); }
-  else if (d.k) { const andava = auto; ferma(); gioca(+d.k); if (andava && cammino().at(-1).k) riproduci(attesa()); app.querySelector("[data-v=avanti]:enabled, [data-v=indietro]").focus({ preventScroll: true }); }
+  else if (d.k) { const andava = auto; ferma(); gioca(+d.k); if (andava && cammino().at(-1).k) riproduci(attesa()); (app.querySelector("[data-v=avanti]:enabled") || app.querySelector("[data-v=indietro]")).focus({ preventScroll: true }); }
   else if (d.via) { ferma(); via = d.via.split(",").map(Number); suona("mossa", .1); disegna(); app.querySelector(".mosse [aria-current]").focus({ preventScroll: true }); }
 });
 addEventListener("keydown", e => {

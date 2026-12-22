@@ -19,6 +19,7 @@ I testi e le mosse sono in `strumenti/lezioni.py`. Dopo una modifica:
 Poi aumenta il numero dopo `?v=` in `index.html`, così i browser scaricano i file nuovi.
 Il programma si ferma se una mossa è illegale, altrimenti riscrive `lezioni.js`.
 
+Le partite celebri della pagina iniziale sono in `strumenti/partite.pgn`: titolo in `Event`, giocatori e luogo in `Site`, nota in `Annotator`.
 Il percorso consigliato è la lista `PERCORSO` all'inizio di `app.js`.
 
 ## Da dove vengono i contenuti
