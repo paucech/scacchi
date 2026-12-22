@@ -93,6 +93,22 @@ dict(id="gambetto-donna", cat="aperture", titolo="Gambetto di Donna", lato="w",
  ricorda=["Dopo dxc4 non avere fretta: con e3 recuperi il pedone.", "Se il Nero lo difende con b5, rispondi a4.", "Nella variante di cambio sviluppa con Ag5, e3, Ad3 e Dc2."],
  fonti=[("Wikipedia, Queen's Gambit Declined", W+"Queen%27s_Gambit_Declined"), ("World Chess, Best Chess Openings for Beginners", "https://shop.worldchess.com/blogs/news/chess-openings-for-beginners"), LICHESS]),
 
+dict(id="alapin", cat="aperture", titolo="Contro la Siciliana: variante Alapin", lato="w",
+ sommario="Per il Bianco contro 1...c5. Un piano solo e poca teoria.",
+ idee=[("Bianco", "Gioca c3 per spingere in d4 e avere due pedoni al centro. Se il Nero cambia in d4, riprendi con il pedone c."),
+       ("Nero", "Reagisci subito al centro, prima che il Bianco lo occupi: d5 oppure Cf6.")],
+ esempi=[
+  dict(titolo="Le più frequenti", pgn="""1. e4 c5 {La Siciliana: il Nero controlla d4 senza copiare il Bianco. [%cal Gc5d4]} 2. c3 {L'Alapin: prepara d4. Se il Nero cambia, il Bianco riprende con il pedone. [%cal Gc3d4]}
+   Nc6 {Sviluppa, ma non impedisce il piano del Bianco.}
+   (2... e6 {Solida: prepara d5. [%cal Ge6d5]} 3. d4 {Ecco i due pedoni al centro.} d5 {Il Nero li attacca. [%cal Rd5e4]} 4. exd5 {Il Bianco semplifica.} exd5 5. Be3 {Difende d4 e sviluppa. Il gioco è equilibrato e semplice da capire. [%cal Ge3d4]})
+   3. d4 {Il centro è conquistato. [%cal Rd4c5]} cxd4 4. cxd4 {Il pedone c riprende: due pedoni affiancati in d4 ed e4.} d5 {La reazione corretta: il Nero attacca il centro prima che avanzi. [%cal Rd5e4]} 5. exd5 Qxd5 {La donna attacca d4. [%cal Rd5d4]} 6. Nf3 {Difende d4 sviluppando. Più avanti il cavallo in c3 attaccherà la donna. [%cal Gf3d4,Gb1c3]} *"""),
+  dict(titolo="Le più forti", pgn="""1. e4 c5 2. c3 {Le due reazioni migliori del Nero sono d5 e Cf6: colpiscono subito e4. [%cal Gd7d5,Gg8f6]}
+   d5 {Attacca e4. La donna potrà stare al centro, perché il pedone occupa c3 e il cavallo non può scacciarla da lì. [%cal Rd5e4]}
+   (2... Nf6 {Attacca e4 con un pezzo. [%cal Rf6e4]} 3. e5 {Guadagna spazio scacciando il cavallo. [%cal Re5f6]} Nd5 {Il cavallo trova una buona casa al centro.} 4. d4 cxd4 5. Nf3 {Prima lo sviluppo: il pedone si riprende dopo. [%cal Rf3d4]} Nc6 6. cxd4 {Il Bianco ha spazio, il Nero una buona casa per il cavallo.} d6 {Il Nero attacca la punta e5. [%cal Rd6e5]})
+   3. exd5 Qxd5 4. d4 {Il piano riesce lo stesso.} Nf6 {Sviluppa.} 5. Nf3 {Il Bianco si prepara ad arroccare.} e6 {Il Nero apre la strada all'alfiere in f8. Posizione equilibrata.} *""")],
+ ricorda=["Dopo 1...c5 gioca c3 e poi d4.", "Se il Nero cambia in d4, riprendi con il pedone.", "Contro Cf6 spingi in e5."],
+ fonti=[("Wikipedia, Sicilian Defence, Alapin Variation", W+"Sicilian_Defence,_Alapin_Variation"), ("Chess.com, Sicilian Defense", C+"openings/Sicilian-Defense"), LICHESS]),
+
 dict(id="due-cavalli", cat="aperture", titolo="Difesa dei due cavalli", lato="b",
  sommario="Per il Nero contro l'Italiana, con la risposta all'attacco in g5.",
  idee=[("Bianco", "Puoi attaccare subito f7 con Cg5, oppure giocare con calma d3."),
@@ -133,6 +149,23 @@ dict(id="scandinava", cat="aperture", titolo="Difesa Scandinava", lato="b",
  Nf6 {Sviluppa e controlla il centro.} 5. Nf3 {Il Bianco prepara l'arrocco.} Bf5 {La variante classica: l'alfiere è attivo. [%cal Gf5c2]} 6. Bc4 {Il Bianco completa lo sviluppo.} e6 {Ora il Nero può chiudere e preparare l'arrocco.} 7. Bd2 {Prepara una scoperta: spostando il cavallo, l'alfiere attacca la donna in a5. [%cal Rd2a5]} c6 {Apre la ritirata alla donna verso d8 e c7, e rinforza d5. [%cal Ga5d8]} *""")],
  ricorda=["Dopo 3.Cc3 la donna va in a5.", "L'alfiere esce in f5 prima di e6.", "Gioca c6 per dare una via di fuga alla donna."],
  fonti=[("365Chess, Best Chess Openings for Beginners", "https://365chess.com/view/best-chess-openings-for-beginners/"), LICHESS]),
+
+dict(id="siciliana", cat="aperture", titolo="Difesa Siciliana, variante del Dragone", lato="b",
+ sommario="Per il Nero contro 1.e4, se cerchi gioco attivo. Più impegnativa delle altre difese.",
+ idee=[("Bianco", "Apri il centro con d4 e sfrutta il vantaggio di sviluppo. Spesso si attacca sul lato di re."),
+       ("Nero", "Cambia il pedone c con il pedone d, metti l'alfiere in g7 e usa la colonna c per il contrattacco.")],
+ esempi=[dict(pgn="""1. e4 c5 {Il Nero controlla d4 con un pedone laterale e rompe la simmetria. [%cal Gc5d4]}
+ 2. Nf3 {La mossa più giocata: prepara d4. [%cal Gd2d4]}
+ (2. Bc4 {Molto comune tra dilettanti: l'alfiere guarda f7. [%cal Gc4f7]} e6 {Chiude la diagonale e prepara d5. [%cal Ge6d5]} 3. Nf3 d5 {Il Nero attacca l'alfiere e conquista il centro guadagnando tempo. [%cal Rd5c4]})
+ d6 {Controlla e5 e apre la diagonale dell'alfiere in c8.} 3. d4 cxd4 {Lo scambio tipico: un pedone laterale per uno centrale.} 4. Nxd4 {Il Bianco ha più spazio, il Nero la colonna c semiaperta. [%cal Gc8c1]} Nf6 {Attacca e4. [%cal Rf6e4]} 5. Nc3 {Lo difende. [%cal Gc3e4]}
+ g6 {Il Dragone: l'alfiere andrà in g7. [%cal Gf8g7]}
+ 6. Be3 {Prepara Dd2 e spesso l'arrocco lungo.}
+ (6. Be2 {La via tranquilla.} Bg7 7. Be3 Nc6 {Preme su d4. [%cal Rc6d4]} 8. O-O O-O 9. Nb3 {Il cavallo evita il cambio. Entrambi hanno il re al sicuro e il gioco è equilibrato.})
+ Bg7 {L'alfiere controlla la lunga diagonale. [%cal Gg7d4]}
+ (6... Ng4?? {Attacca l'alfiere, ma è una trappola. [%cal Rg4e3]} 7. Bb5+ {Il Nero perde materiale: se interpone l'alfiere in d7, quel pezzo resta inchiodato e la donna bianca cattura in g4. [%cal Rb5e8,Rd1g4]})
+ 7. f3 {Difende e4 e toglie g4 al cavallo. [%cal Gf3e4,Gf3g4]} O-O 8. Qd2 {Con Ah6 il Bianco vorrà cambiare l'alfiere in g7. [%cal Gd2h6]} Nc6 {Sviluppo e pressione su d4. [%cal Rc6d4]} 9. O-O-O {Arrocchi opposti: ora ognuno attacca il re dell'altro, e conta arrivare primi.} d5 {La spinta centrale: chi è attaccato su un lato risponde al centro. [%cal Rd5e4]} *""")],
+ ricorda=["c5, d6, scambio in d4, Cf6, g6, Ag7, arrocco.", "Non giocare 6...Cg4: c'è lo scacco in b5.", "Contro 2.Ac4 rispondi e6 e poi d5."],
+ fonti=[("Wikipedia, Sicilian Defence", W+"Sicilian_Defence"), ("Wikipedia, Dragon Variation", W+"Sicilian_Defence,_Dragon_Variation"), ("Chess.com, Sicilian Defense", C+"openings/Sicilian-Defense"), LICHESS]),
 
 dict(id="donna-rifiutato", cat="aperture", titolo="Gambetto di Donna rifiutato", lato="b",
  sommario="Per il Nero contro 1.d4. Una delle difese più solide in assoluto.",
@@ -213,7 +246,7 @@ dict(id="difensore", cat="mediogioco", titolo="Eliminare il difensore", lato="w"
  esempi=[dict(sotto="Kramnik - Topalov, Linares 2004", fen="8/4kp2/1r1p2p1/1p2p1bp/n7/R4P2/PP2B1PP/1K5R w - - 0 28",
    pgn="""28. Bxb5! {Il cavallo in a4 è difeso solo dal pedone b5. Kramnik elimina il pedone. [%csl Ra4] [%cal Gb5a4]}
    Rxb5 {Il Nero riprende l'alfiere.} (28... Nxb2 {Il Nero dà il cavallo prima di perderlo, sperando di riprendere in b5.} 29. Rb3 {Più forte che catturare subito: la torre difende l'alfiere e attacca il cavallo. [%cal Rb3b2,Gb3b5]} Rxb5 30. Rxb5 {Il Bianco ha guadagnato la qualità, cioè una torre per un pezzo leggero.})
-   29. Rxa4 {Senza il suo difensore il cavallo cade. Il Bianco ha un pedone in più. [%cal Ga3a4]} *""")],
+   29. Rxa4 {Senza il suo difensore il cavallo cade. Pezzo per pezzo, ma il Bianco guadagna un pedone e conserva la torre che aveva in più contro un alfiere. [%cal Ga3a4]} *""")],
  ricorda=["Conta attaccanti e difensori prima di ogni cattura.", "Un cambio apparentemente alla pari può togliere una difesa.", "Se il tuo pezzo è perduto, controlla se può prendere qualcosa prima di cadere."],
  fonti=[("Wikipedia, Undermining", W+"Undermining_(chess)"), PGNMENTOR]),
 

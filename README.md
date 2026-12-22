@@ -1,6 +1,6 @@
 # Lezioni di scacchi
 
-Sito statico con 25 lezioni per principianti che conoscono già le regole: 10 aperture, 7 di mediogioco, 8 finali.
+Sito statico con 27 lezioni per principianti che conoscono già le regole: 12 aperture, 7 di mediogioco, 8 finali.
 Ogni lezione si segue mossa per mossa sulla scacchiera. Nei punti chiave si sceglie tra due risposte.
 
 ## Pubblicarlo

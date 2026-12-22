@@ -53,6 +53,7 @@ function casa() {
         <div><h2>${nome}</h2><p>${testo}</p></div></header>${gruppi}</section>`;
     }).join("")}</div>
     <footer class="note"><p><b>Notazione italiana.</b> R re, D donna, T torre, A alfiere, C cavallo. Il segno ? indica un errore, ! una mossa forte.</p>
+    <p><b>Frecce.</b> Rosse per gli attacchi, verdi per difese e piani, gialle per le case da osservare.</p>
     <p><b>Percentuali.</b> Indicano quanto spesso una risposta è stata giocata in circa 19.000 partite tra dilettanti su Lichess (<a href="https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01">raccolta pubblica</a>).</p>
     <p><b>Fonti.</b> Sono elencate in fondo a ogni lezione. Pezzi disegnati da Colin M.L. Burnett.</p></footer>`;
 }
@@ -75,7 +76,7 @@ function apri(l) {
       ${l.es.length > 1 ? `<div class="linguette" role="group" aria-label="Esempi">${l.es.map((e, j) => `<button data-es="${j}">${h(e.t)}</button>`).join("")}</div>` : ""}
       <p class="sotto" hidden></p>
       <div class="tavolo"><div class="sc" id="sc" role="img"></div></div>
-      <div class="comandi"><button data-v="inizio">Inizio</button><button data-v="indietro" aria-label="Mossa precedente">Indietro</button>
+      <div class="comandi"><button data-v="inizio">Inizio</button><button data-v="indietro">Indietro</button>
         <button data-v="avanti" class="av">Avanti</button><button data-v="gira" aria-label="Gira la scacchiera">Gira</button></div>
     </div></div>
     <div class="destra">
@@ -136,8 +137,8 @@ app.addEventListener("click", e => {
   if (d.salta) document.getElementById(d.salta).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   else if (d.v) comando(d.v);
   else if (d.es) esempio(+d.es);
-  else if (d.k) { via.push(+d.k); disegna(true); }
-  else if (d.via) { via = d.via.split(",").map(Number); disegna(); }
+  else if (d.k) { via.push(+d.k); disegna(true); app.querySelector("[data-v=avanti]:enabled, [data-v=indietro]").focus({ preventScroll: true }); }
+  else if (d.via) { via = d.via.split(",").map(Number); disegna(); app.querySelector(".mosse [aria-current]").focus({ preventScroll: true }); }
 });
 addEventListener("keydown", e => {
   if (!document.getElementById("sc") || e.altKey || e.ctrlKey || e.metaKey) return;
