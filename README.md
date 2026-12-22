@@ -1,0 +1,31 @@
+# Lezioni di scacchi
+
+Sito statico con 25 lezioni per principianti che conoscono già le regole: 10 aperture, 7 di mediogioco, 8 finali.
+Ogni lezione si segue mossa per mossa sulla scacchiera. Nei punti chiave si sceglie tra due risposte.
+
+## Pubblicarlo
+
+Su GitHub: **Settings → Pages → Build and deployment → Deploy from a branch**, ramo `main`, cartella `/ (root)`, poi **Save**.
+Per provarlo sul computer basta aprire `index.html`.
+
+## Modificare le lezioni
+
+I testi e le mosse sono in `strumenti/lezioni.py`. Dopo una modifica:
+
+    pip install -U chess
+    python3 strumenti/genera.py
+
+Il programma si ferma se una mossa è illegale, altrimenti riscrive `lezioni.js`.
+
+## Da dove vengono i contenuti
+
+- Le fonti di ogni lezione sono elencate in fondo alla lezione stessa.
+- Nomi e linee delle aperture: [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) (CC0).
+- Partite famose: archivi PGN Mentor e Chess Nostalgia, dalla copia in [rozim/ChessData](https://github.com/rozim/ChessData).
+- Percentuali delle risposte: circa 19.000 partite Lichess tra dilettanti, [tidytuesday 2024-10-01](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01). Compaiono solo dove ci sono almeno 30 partite.
+- Le posizioni sono state controllate con Stockfish.
+
+## Licenze di terzi
+
+- Pezzi: Colin M.L. Burnett, tripla licenza GFDL, BSD e GPL.
+- Carattere Archivo: SIL Open Font License, vedi `font/LICENZA-OFL.txt`.
