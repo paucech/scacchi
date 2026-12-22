@@ -33,8 +33,8 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .case .s::after,.case .s b{color:#0f1730}
 .case [data-r]::after{content:attr(data-r);left:6%;top:5%}
 .case b{right:6%;bottom:5%}
-.pz{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:.35%;transition:transform .28s var(--molla),opacity .2s;animation:compare .22s}
-.pz svg{display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.5,0,.8,.5) .3s,scale .14s}
+.pz{position:absolute;left:0;top:0;width:12.5%;height:12.5%;padding:.35%;transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .22s .12s;animation:compare .22s}
+.pz svg{display:block;width:100%;height:100%;transition:transform .5s cubic-bezier(.5,0,.8,.5) .45s,scale .18s}
 .muove{z-index:2}
 .muove svg{scale:1.09}
 .esce{opacity:0}
@@ -42,9 +42,9 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .fermo *,.fermo *::before{transition:none!important;animation:none!important}
 .fr{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;opacity:.84}
 .fr .R{--c:#d0341a}.fr .G{--c:#0f7a53}.fr .Y{--c:#f5b819}
-.asta{fill:none;stroke:var(--c);stroke-width:.13;stroke-dasharray:1;animation:traccia .3s .2s ease-out backwards}
-.punta{fill:var(--c);animation:compare .15s .42s backwards}
-.anello{fill:none;stroke:var(--c);stroke-width:.09;animation:compare .25s .25s backwards}
+.asta{fill:none;stroke:var(--c);stroke-width:.13;stroke-dasharray:1;animation:traccia .3s .34s ease-out backwards}
+.punta{fill:var(--c);animation:compare .15s .56s backwards}
+.anello{fill:none;stroke:var(--c);stroke-width:.09;animation:compare .25s .36s backwards}
 .B{fill:#17203a;opacity:.55;transform-box:fill-box;transform-origin:center;animation:gonfia .25s .25s var(--molla) backwards}
 @keyframes compare{from{opacity:0}}
 @keyframes traccia{from{stroke-dashoffset:1}}
@@ -105,7 +105,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .barra{display:flex;justify-content:space-between;align-items:center;gap:1rem;font-weight:600;margin-bottom:.35rem}
 .barra a{padding:.6rem 0}
 .barra button{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;border:0;background:none;color:var(--tenue);font-weight:600;padding:0}
-.lez{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
+.lez{--sopra:5.5rem;display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)}
 .lez h1{font-size:clamp(1.55rem,6.2vw,2.5rem)}
 .lez .som{margin:.4rem 0 0;color:var(--tenue)}
 .tappa{display:flex;align-items:center;gap:.7rem;margin:.6rem 0 0;font-size:.95rem;color:var(--tenue)}
@@ -118,10 +118,15 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .sotto{margin:0 0 .6rem;color:var(--tenue);font-size:.95rem}
 .tavolo .sc{box-shadow:0 10px 28px -14px #17203a80}
 .comandi{display:grid;grid-template-columns:1fr 1fr 2.1fr 1fr 1fr;gap:.5rem;margin-top:.7rem}
-.comandi button{display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:3.1rem;border:1.5px solid var(--riga);border-radius:7px;background:var(--foglio);font-weight:680;padding:0 .3rem;transition:scale .12s,opacity .2s,background .2s}
+.comandi button{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:.3rem;min-height:3.1rem;border:1.5px solid var(--riga);border-radius:7px;background:var(--foglio);font-weight:680;padding:0 .3rem;transition:scale .12s,opacity .2s,background .2s}
 .comandi button:active:not(:disabled){scale:.94}
 .comandi .av{background:var(--azione);border-color:var(--azione);color:var(--su-azione)}
 .comandi button:disabled{opacity:.4;cursor:default}
+.comandi .attivo{background:color-mix(in srgb,var(--giallo) 30%,var(--foglio));border-color:var(--giallo)}
+.conto{position:absolute;left:0;bottom:0;width:100%;height:4px;background:var(--azione);transform-origin:left;animation:conto var(--ms) linear both}
+@keyframes conto{from{scale:0 1}}
+.richiamo{animation:richiamo .45s ease!important}
+@keyframes richiamo{25%{translate:-6px 0}50%{translate:5px 0}75%{translate:-3px 0}}
 .voce{min-height:8rem;background:var(--foglio);border-radius:9px;padding:1rem 1.15rem 1.15rem}
 .voce>*{animation:sale .3s var(--molla) backwards}
 .voce>:nth-child(2){animation-delay:.05s}.voce>:nth-child(n+3){animation-delay:.12s}
@@ -175,11 +180,12 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  .fasi{grid-template-columns:repeat(3,minmax(0,1fr));gap:2.5rem;align-items:start;margin-top:3rem}
  .fase header p{min-height:2.7em}
 }
+@media(min-width:56rem) and (min-height:34.01rem){.lez{--sopra:10rem}}
 /* lezione: due colonne su schermi larghi e sul telefono in orizzontale */
 @media(min-width:56rem),(min-width:35rem) and (orientation:landscape) and (max-height:34rem){
- .lez{grid-template-columns:min(34rem,50vw,max(15rem,calc(100vh - 5.5rem))) minmax(0,1fr);column-gap:clamp(1.25rem,4vw,3rem);align-items:start}
- .lez>.testa{grid-column:1/-1}
- .sinistra{position:sticky;top:.6rem}
+ .lez{grid-template-columns:min(34rem,50vw,max(15rem,calc(100vh - var(--sopra)))) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:clamp(1.25rem,4vw,3rem);align-items:start}
+ .lez>.testa{grid-column:2}
+ .sinistra{position:sticky;top:.6rem;grid-column:1;grid-row:1/3}
  .destra{display:grid;gap:1.25rem}
 }
 /* lezione: una colonna, con la scacchiera mai più alta dello schermo */
@@ -189,4 +195,6 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
  .voce{order:2}.mosse{order:3}.blocco{order:4}
  .lez .som{display:none}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* con le animazioni ridotte resta solo lo scivolamento dei pezzi: serve a capire chi ha mosso */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}
+ .sc:not(.fermo) .pz{transition:transform .3s ease!important}}

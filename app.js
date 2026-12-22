@@ -57,7 +57,7 @@ class Tavola {
       if (da) {
         p = liberi.get(da); liberi.delete(da);
         if (p.tipo !== t) { p.innerHTML = pezzo(t); p.tipo = t; }
-        p.classList.add("muove"); setTimeout(() => p.classList.remove("muove"), 320);
+        p.classList.add("muove"); setTimeout(() => p.classList.remove("muove"), 420);
       } else p = this.crea(t, casa);
       dopo.set(casa, p);
     }
@@ -227,30 +227,46 @@ function disegna(subito) {
   }
   app.querySelector(".mosse").innerHTML = out;
   const ab = (v, x) => { app.querySelector(`[data-v=${v}]`).disabled = x; };
-  ab("inizio", !via.length); ab("indietro", !via.length); ab("avanti", !figli.length); ab("auto", !figli.length || figli.length > 1);
+  ab("inizio", !via.length); ab("indietro", !via.length); ab("avanti", !figli.length);
+  app.querySelector("[data-v=avanti]").innerHTML = figli.length > 1 ? "Scegli" : "Avanti" + icona(IC.avanti);
 }
 function gioca(i) {
   via.push(i); disegna();
   const m = cammino().at(-1).m;
-  suona(m.includes("#") ? "matto" : m.includes("=") ? "promozione" : m.includes("+") ? "scacco" : m.startsWith("O-O") ? "arrocco" : m.includes("x") ? "cattura" : "mossa", calmo() ? 0 : .16);
+  suona(m.includes("#") ? "matto" : m.includes("=") ? "promozione" : m.includes("+") ? "scacco" : m.startsWith("O-O") ? "arrocco" : m.includes("x") ? "cattura" : "mossa", .25, m);
 }
-/* riproduzione automatica: lascia il tempo di leggere e si ferma a ogni bivio */
+/* riproduzione automatica: lascia il tempo di leggere, e ai bivi quello di scegliere prima di seguire la prima risposta */
+function tastoAuto(testo, dentro, attivo) {
+  const b = app.querySelector("[data-v=auto]"); if (!b) return;
+  b.innerHTML = dentro; b.title = testo; b.setAttribute("aria-label", testo); b.classList.toggle("attivo", attivo);
+}
 function ferma() {
   clearTimeout(auto); auto = 0;
-  const b = app.querySelector("[data-v=auto]");
-  if (b) { b.innerHTML = icona(IC.play); b.ariaLabel = b.title = "Riproduci da solo"; }
+  tastoAuto("Riproduci da solo", icona(IC.play), false);
+  app.querySelector(".bivio .conto")?.remove();
 }
-function riproduci() {
-  const n = cammino().at(-1), figli = n.k || [];
-  if (figli.length !== 1) return ferma();
-  const b = app.querySelector("[data-v=auto]"); b.innerHTML = icona(IC.pausa); b.ariaLabel = b.title = "Metti in pausa";
-  auto = setTimeout(() => { gioca(0); riproduci(); }, via.length ? Math.min(7000, 1300 + n.c.length * 45) : 500);
+const attesa = () => { const n = cammino().at(-1); return Math.min(6000, (n.k.length > 1 ? 3000 : 1100) + n.c.length * 28); };
+function riproduci(ms) {
+  const conto = `<span class="conto" style="--ms:${ms}ms"></span>`;
+  tastoAuto("Metti in pausa", icona(IC.pausa) + conto, true);
+  app.querySelector(".bivio button")?.insertAdjacentHTML("beforeend", conto);
+  auto = setTimeout(() => { gioca(0); cammino().at(-1).k ? riproduci(attesa()) : ferma(); }, ms);
+}
+function chiediScelta() {
+  const b = app.querySelector(".bivio");
+  b.classList.remove("richiamo"); b.offsetWidth; b.classList.add("richiamo");
+  b.scrollIntoView({ block: "nearest", behavior: calmo() ? "auto" : "smooth" });
+  b.querySelector("button").focus({ preventScroll: true });
 }
 function comando(v) {
   if (v === "suoni") { memoria.suoni = !memoria.suoni; salva(); tastoSuoni(); return suona("mossa"); }
-  if (v === "auto") return auto ? ferma() : riproduci();
+  if (v === "auto") {
+    if (auto) return ferma();
+    if (!cammino().at(-1).k) { via = []; disegna(); }      // a fine linea riparte dall'inizio
+    return riproduci(200);
+  }
   ferma();
-  if (v === "avanti") { if (cammino().at(-1).k) gioca(0); return; }
+  if (v === "avanti") { const k = cammino().at(-1).k; if (k) k.length > 1 ? chiediScelta() : gioca(0); return; }
   if (v === "gira") { gira = !gira; suona("gira"); return disegna(); }
   if (!via.length) return;
   via = v === "inizio" ? [] : via.slice(0, -1);
@@ -263,13 +279,13 @@ app.addEventListener("click", e => {
   else if ("azzera" in d) { memoria.viste = []; salva(); rotta(); }
   else if (d.v) comando(d.v);
   else if (d.es) { suona("indietro"); esempio(+d.es); }
-  else if (d.k) { ferma(); gioca(+d.k); app.querySelector("[data-v=avanti]:enabled, [data-v=indietro]").focus({ preventScroll: true }); }
+  else if (d.k) { const andava = auto; ferma(); gioca(+d.k); if (andava && cammino().at(-1).k) riproduci(attesa()); app.querySelector("[data-v=avanti]:enabled, [data-v=indietro]").focus({ preventScroll: true }); }
   else if (d.via) { ferma(); via = d.via.split(",").map(Number); suona("mossa", .1); disegna(); app.querySelector(".mosse [aria-current]").focus({ preventScroll: true }); }
 });
 addEventListener("keydown", e => {
   if (!document.getElementById("sc") || e.altKey || e.ctrlKey || e.metaKey) return;
   const v = { ArrowRight: "avanti", ArrowLeft: "indietro", Home: "inizio" }[e.key];
-  if (v) { e.preventDefault(); comando(v); }
+  if (v) { e.preventDefault(); if (!e.repeat) comando(v); }
 });
 document.addEventListener("visibilitychange", () => { if (document.hidden) ferma(); });
 app.addEventListener("click", e => { if (e.target.closest(".fase a, .percorso a")) scorrimento = scrollY; }, true);

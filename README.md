@@ -2,7 +2,7 @@
 
 Sito statico con 27 lezioni per principianti (12 aperture, 7 di mediogioco, 8 finali), un ripasso delle regole e un percorso consigliato in sette tappe.
 Ogni lezione si segue mossa per mossa sulla scacchiera. Nei punti chiave si sceglie tra due risposte.
-I suoni sono generati dal browser (`suoni.js`). Suoni e lezioni finite sono ricordati solo sul dispositivo di chi visita.
+I suoni uniscono colpi di legno registrati (`campioni.js`) e note generate dal browser (`suoni.js`). Suoni e lezioni finite sono ricordati solo sul dispositivo di chi visita.
 
 ## Pubblicarlo
 
@@ -16,6 +16,7 @@ I testi e le mosse sono in `strumenti/lezioni.py`. Dopo una modifica:
     pip install -U chess
     python3 strumenti/genera.py
 
+Poi aumenta il numero dopo `?v=` in `index.html`, così i browser scaricano i file nuovi.
 Il programma si ferma se una mossa è illegale, altrimenti riscrive `lezioni.js`.
 
 Il percorso consigliato è la lista `PERCORSO` all'inizio di `app.js`.
@@ -31,4 +32,5 @@ Il percorso consigliato è la lista `PERCORSO` all'inizio di `app.js`.
 ## Licenze di terzi
 
 - Pezzi: Colin M.L. Burnett, tripla licenza GFDL, BSD e GPL.
+- Colpi di legno: Kenney, "Impact Sounds" (kenney.nl), pubblico dominio (CC0).
 - Carattere Archivo: SIL Open Font License, vedi `font/LICENZA-OFL.txt`.
