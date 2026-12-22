@@ -1,7 +1,8 @@
 # Lezioni di scacchi
 
-Sito statico con 27 lezioni per principianti che conoscono già le regole: 12 aperture, 7 di mediogioco, 8 finali.
+Sito statico con 27 lezioni per principianti (12 aperture, 7 di mediogioco, 8 finali), un ripasso delle regole e un percorso consigliato in sette tappe.
 Ogni lezione si segue mossa per mossa sulla scacchiera. Nei punti chiave si sceglie tra due risposte.
+I suoni sono generati dal browser (`suoni.js`). Suoni e lezioni finite sono ricordati solo sul dispositivo di chi visita.
 
 ## Pubblicarlo
 
@@ -16,6 +17,8 @@ I testi e le mosse sono in `strumenti/lezioni.py`. Dopo una modifica:
     python3 strumenti/genera.py
 
 Il programma si ferma se una mossa è illegale, altrimenti riscrive `lezioni.js`.
+
+Il percorso consigliato è la lista `PERCORSO` all'inizio di `app.js`.
 
 ## Da dove vengono i contenuti
 

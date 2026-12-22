@@ -20,14 +20,19 @@ def descrivi(b, m):
     return t + (", con scacco." if b.gives_check(m) else ".")
 
 
+def note(n):
+    """Commento (senza i segni grafici) e frecce di un nodo."""
+    d = {"c": re.sub(r"\s+", " ", re.sub(r"\[%(cal|csl)[^\]]*\]", "", " ".join(n.comments))).strip()}
+    if n.arrows(): d["fr"] = [[a.color[0].upper(), chess.square_name(a.tail), chess.square_name(a.head)] for a in n.arrows()]
+    return d
+
+
 def nodo(n):
     b, m = n.parent.board(), n.move
     d = {"m": b.san(m).translate(ITA) + "".join(SEGNI.get(x, "") for x in sorted(n.nags)),
          "n": b.fullmove_number, "b": int(b.turn), "da": chess.square_name(m.from_square), "a": chess.square_name(m.to_square),
-         "f": n.board().board_fen()}
-    testo = re.sub(r"\s+", " ", re.sub(r"\[%(cal|csl)[^\]]*\]", "", " ".join(n.comments))).strip()
-    d["c"] = testo or descrivi(b, m)
-    if n.arrows(): d["fr"] = [[a.color[0].upper(), chess.square_name(a.tail), chess.square_name(a.head)] for a in n.arrows()]
+         "f": n.board().board_fen(), **note(n)}
+    d["c"] = d["c"] or descrivi(b, m)
     fq = FREQ.get(b.epd(), {}).get(b.san(m))
     if fq and len(n.parent.variations) > 1: d["p"] = fq
     if n.variations: d["k"] = [nodo(v) for v in n.variations]
@@ -40,7 +45,7 @@ def esempio(e, l):
     assert g.board().is_valid(), l["id"]
     assert g.variations, l["id"]
     return {"t": e.get("titolo", ""), "s": e.get("sotto", ""), "l": e.get("lato", l["lato"]), "f": g.board().board_fen(),
-            "b": int(g.board().turn), "k": [nodo(v) for v in g.variations]}
+            "b": int(g.board().turn), "k": [nodo(v) for v in g.variations], **note(g)}
 
 
 def main():

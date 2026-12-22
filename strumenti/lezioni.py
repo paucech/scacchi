@@ -1,14 +1,54 @@
 """Contenuto delle lezioni. Dopo una modifica: python3 strumenti/genera.py
 
-Ogni esempio è un PGN: {commenti}, (varianti) = bivi, [%cal Ge2e4] = freccia, [%csl Rf7] = casa evidenziata.
+Ogni esempio è un PGN: {commenti}, (varianti) = bivi, [%cal Ge2e4] = freccia, [%csl Rf7] = casa evidenziata,
+[%csl Bd4] = pallino "può andare qui" (lo scrive punti()).
 Nel PGN i pezzi usano le lettere inglesi (K Q R B N); il sito le mostra in italiano (R D T A C).
 """
+import chess
+
 W = "https://en.wikipedia.org/wiki/"
 C = "https://www.chess.com/"
 LICHESS = ("Lichess, archivio delle aperture", "https://github.com/lichess-org/chess-openings")
 PGNMENTOR = ("PGN Mentor, archivio di partite (copia su GitHub)", "https://github.com/rozim/ChessData")
 
+
+
+def punti(fen, casa):
+    """Segna tutte le mosse legali del pezzo nella casa indicata. Nel FEN deve toccare a lui."""
+    s = chess.parse_square(casa)
+    arrivi = {chess.square_name(m.to_square) for m in chess.Board(fen).legal_moves if m.from_square == s}
+    assert arrivi, (fen, casa)
+    return "[%csl " + ",".join("B" + a for a in sorted(arrivi)) + "]"
+
+
 LEZIONI = [
+# ───────────────────────────── REGOLE ─────────────────────────────
+dict(id="regole", cat="regole", titolo="Ripasso delle regole", lato="w",
+ sommario="Movimenti, arrocco, en passant, promozione, matto e patta. Da leggere se hai un dubbio.",
+ idee=[("Come si vince", "Con lo scacco matto: il re è attaccato e nessuna mossa legale lo salva. Si vince anche se l'avversario abbandona."),
+       ("Come si pareggia", "Per accordo, per stallo o se nessuno può più dare matto. Si può chiedere la patta anche quando la stessa posizione si presenta tre volte, o dopo cinquanta mosse a testa senza catture né mosse di pedone.")],
+ esempi=[
+  dict(titolo="I pezzi", fen="7k/8/8/8/8/8/8/RNBQK3 w - - 0 1", pgn="{Premi Avanti: a ogni mossa i pallini mostrano dove può andare il pezzo appena mosso.} "
+   "1. Ra4 {La torre va in linea retta, quanto vuole, finché non trova un ostacolo. Se è un pezzo avversario, può catturarlo. " + punti("7k/8/8/8/R7/8/8/1NBQK3 w - - 0 1", "a4") + "} Kg8 "
+   "2. Bf4 {L'alfiere va in diagonale. Resta per tutta la partita sulle case dello stesso colore. " + punti("6k1/8/8/8/R4B2/8/8/1N1QK3 w - - 0 1", "f4") + "} Kh8 "
+   "3. Nc3 {Il cavallo si muove a L: due case in una direzione e una di lato. È l'unico pezzo che salta gli altri. " + punti("7k/8/8/8/R4B2/2N5/8/3QK3 w - - 0 1", "c3") + "} Kg8 "
+   "4. Qd4 {La donna unisce torre e alfiere: è il pezzo più potente. " + punti("6k1/8/8/8/R2Q1B2/2N5/8/4K3 w - - 0 1", "d4") + "} Kf7 "
+   "5. Kf2 {Il re va in ogni direzione, ma di una casa sola e mai dove verrebbe attaccato. " + punti("8/5k2/8/8/R2Q1B2/2N5/5K2/8 w - - 0 1", "f2") + "} *"),
+  dict(titolo="Il pedone", fen="4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1", pgn="{Il pedone avanza di una casa. Solo dalla casa iniziale può fare due passi. " + punti("4k3/8/8/3p4/8/8/4P3/4K3 w - - 0 1", "e2") + "} "
+   "1. e4 {Due passi. Se davanti c'è un pezzo, il pedone è bloccato: non cattura in avanti.} dxe4 {Il pedone cattura in diagonale, di una casa. È l'unico pezzo che cattura in modo diverso da come si muove.} *"),
+  dict(titolo="Promozione", fen="8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", pgn="{Il pedone è a un passo dall'ultima traversa. [%cal Ge7e8]} "
+   "1. e8=Q {Arrivato in fondo, diventa subito donna, torre, alfiere o cavallo. Quasi sempre si sceglie la donna, anche se ne hai già una.} (1. e8=N+ {Si può scegliere anche il cavallo, e qui darebbe scacco. Ma con un solo cavallo non si dà matto: serve solo in casi rari. [%cal Re8g7]}) *"),
+  dict(titolo="Arrocco", fen="r3k2r/pppq1ppp/8/8/8/8/PPP2PPP/R3K2R w KQkq - 0 1", pgn="{Il re fa due passi verso la torre e la torre lo scavalca. Qui il Bianco può arroccare solo corto: la donna nera controlla d1, dove il re dovrebbe passare. [%cal Ge1g1,Rd7d1]} "
+   "1. O-O {Arrocco corto. Vale solo se re e torre non hanno mai mosso e tra loro non c'è nessuno.} O-O-O {Arrocco lungo. Il re non può partire da una casa sotto scacco, attraversarne una attaccata o finirci.} *"),
+  dict(titolo="En passant", fen="4k3/3p4/8/4P3/8/8/8/4K3 b - - 0 1", pgn="{Tocca al Nero, che vuole superare il pedone bianco con due passi. [%cal Gd7d5]} "
+   "1... d5 {I due pedoni sono affiancati.} 2. exd6 {Il Bianco cattura come se il pedone avesse fatto un passo solo. Si può fare soltanto alla mossa subito dopo.} *"),
+  dict(titolo="Scacco e matto", fen="6k1/5ppp/8/8/8/8/8/R3K3 w - - 0 1", pgn="{Quando il re è sotto scacco bisogna rimediare subito: spostarlo, mettere un pezzo in mezzo o catturare chi attacca.} "
+   "1. Ra8# {Qui nessuno dei tre rimedi è possibile: è scacco matto e la partita finisce. [%cal Ra8g8]} *"),
+  dict(titolo="Stallo", fen="7k/5K2/8/6Q1/8/8/8/8 w - - 0 1", pgn="{Il Bianco sta vincendo, ma deve scegliere bene la mossa.} "
+   "1. Qh5# {Matto: il re è attaccato e non ha case. [%cal Rh5h8]} (1. Qg6?? {Stallo: il Nero non è sotto scacco ma non ha mosse. È patta, e il Bianco butta via la vittoria. [%csl Rg7,Rg8,Rh7]}) *")],
+ ricorda=["Niente arrocco se il re o quella torre hanno già mosso, anche se sono tornati al loro posto.", "La cattura en passant vale solo per una mossa.", "Prima di chiudere una partita vinta, controlla che l'avversario abbia ancora una mossa."],
+ fonti=[("FIDE, Laws of Chess (dal 2023)", "https://handbook.fide.com/chapter/E012023")]),
+
 # ───────────────────────────── APERTURE ─────────────────────────────
 dict(id="principi", cat="aperture", titolo="I principi dell'apertura", lato="w",
  sommario="Centro, sviluppo, arrocco: le regole che valgono in ogni partita.",
