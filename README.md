@@ -29,6 +29,10 @@ Il percorso consigliato è la lista `PERCORSO` all'inizio di `app.js`.
 - Percentuali delle risposte: circa 19.000 partite Lichess tra dilettanti, [tidytuesday 2024-10-01](https://github.com/rfordatascience/tidytuesday/tree/main/data/2024/2024-10-01). Compaiono solo dove ci sono almeno 30 partite.
 - Le posizioni sono state controllate con Stockfish.
 
+## Sorpresa
+
+`sorpresa.js`: nella partita dell'Opera, alla mossa 13.Txd7, o con tre tocchi veloci su una torre. Il personaggio è originale e la voce è quella del dispositivo: è un omaggio al tormentone di [GothamChess](https://www.youtube.com/@GothamChess), che non è coinvolto nel sito.
+
 ## Licenze di terzi
 
 - Pezzi: Colin M.L. Burnett, tripla licenza GFDL, BSD e GPL.

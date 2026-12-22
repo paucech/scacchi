@@ -234,6 +234,7 @@ function gioca(i) {
   via.push(i); disegna();
   const m = cammino().at(-1).m;
   suona(m.includes("#") ? "matto" : m.includes("=") ? "promozione" : m.includes("+") ? "scacco" : m.startsWith("O-O") ? "arrocco" : m.includes("x") ? "cattura" : "mossa", .25, m);
+  if (L.id === "partita-opera" && cammino().at(-1).b && m.startsWith("Txd7")) urla();      // 13.Txd7: Morphy sacrifica davvero la torre
 }
 /* riproduzione automatica: lascia il tempo di leggere, e ai bivi quello di scegliere prima di seguire la prima risposta */
 function tastoAuto(testo, dentro, attivo) {
@@ -291,7 +292,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) ferma
 app.addEventListener("click", e => { if (e.target.closest(".fase a, .percorso a")) scorrimento = scrollY; }, true);
 
 function rotta() {
-  ferma(); fermaDemo();
+  ferma(); fermaDemo(); if (document.querySelector(".sorpresa")) zitta();
   const l = lezione(location.hash.slice(2));
   l ? apri(l) : casa();
   scrollTo({ top: l ? 0 : scorrimento, behavior: "instant" });

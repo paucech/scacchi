@@ -41,6 +41,7 @@ const SUONI = {
   scacco: (s, t, a) => { s.legno(t, 1, a); s.nota(t + .05, 659, .8, .11); s.nota(t + .14, 988, .9, .09); },
   matto: (s, t, a) => { s.legno(t, 1, a); s.legno(t + .5, 1, .8, "pesante"); s.legno(t + .62, .4, .9, "pesante"); [523, 659, 784, 1047].forEach((hz, i) => s.nota(t + .75 + i * .09, hz, 1.4, .1)); },
   promozione: (s, t) => { s.legno(t, .9, 1.1); [659, 831, 988, 1319].forEach((hz, i) => s.nota(t + .1 + i * .07, hz, .9, .08)); },
+  sorpresa: (s, t) => { [0, .13, .26].forEach((d, i) => s.legno(t + d, .7 + i * .15, 1 - i * .1, "pesante")); [392, 523, 784].forEach(hz => s.nota(t + .4, hz, 1.1, .1)); },
   gira: (s, t) => { s.legno(t, .3, 1.2); s.legno(t + .1, .35, 1.05); },
   finita: (s, t) => { s.nota(t, 784, .7, .14); s.nota(t + .13, 1175, 1.1, .13); }
 };
